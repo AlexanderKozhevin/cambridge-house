@@ -1,5 +1,6 @@
 import { loadHouse, request } from './scene.js'
 import { Walk, area, floorAt, pose, STARTS } from './walk.js'
+import { bindLook, turn } from './look.js'
 
 const $ = id=>document.getElementById(id)
 const canvas=$('room'), hud=$('hud'), loader=$('loading'), progress=document.querySelector('progress')
@@ -38,7 +39,7 @@ async function main() {
   const [tour,house]=await Promise.all([(await request('tour.json')).json(),loadHouse(canvas,n=>{progress.value=3+n*92})])
   const world=new Walk(tour)
   let index=0, p=pose(tour,0), observerZ=p.z, manual=false, requested=0, prevTime=0
-  let drag=null, joystick=null, vx=0, vy=0, lastCaption='', fading=0
+  let joystick=null, vx=0, vy=0, lastCaption='', fading=0
   const keys=new Set(), moveKeys=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight']
   const busy=()=>plan.open||guide.open
   const active=()=>hud.classList.add('moved')
@@ -47,7 +48,7 @@ async function main() {
     vx=vy=0
     stick.firstElementChild.style.transform=''
   }
-  function clear(){keys.clear();drag=null;resetStick();prevTime=0}
+  function clear(){keys.clear();look.reset();resetStick();prevTime=0}
   function caption() {
     const f=floorAt(p.z)
     const selected=tour.views[index]
@@ -80,7 +81,7 @@ async function main() {
     const stats=house.render({...p,z:observerZ})
     if(diagnostic) {
       debug.hidden=false
-      debug.textContent=[p.x,p.y,p.z,p.yaw].map(v=>v.toFixed(2)).join('  ')+' · '+stats.calls+' draws · '+stats.triangles+' tris · '+canvas.width+'×'+canvas.height
+      debug.textContent=[p.x,p.y,p.z,p.yaw,p.pitch].map(v=>v.toFixed(2)).join('  ')+' · '+stats.calls+' draws · '+stats.triangles+' tris · '+canvas.width+'×'+canvas.height
     }
     if(walking>.001||Math.abs(observerZ-p.z)>.0001) invalidate()
     else prevTime=0
@@ -130,6 +131,7 @@ async function main() {
     })
   }
   function open(dialog) {
+    look.release()
     clear();active()
     if(dialog===plan) showFloor(floorAt(p.z))
     dialog.showModal()
@@ -170,27 +172,31 @@ async function main() {
     if(k==='KeyF')fullscreen()
     if(k==='Slash')open(guide)
     if(k==='KeyH')hud.classList.toggle('off')
-    if(k==='Escape')hud.classList.remove('off')
+    if(k==='Escape') {look.release();hud.classList.remove('off')}
     if(['Digit1','Digit2','Digit3'].includes(k))go(STARTS[+k[5]-1])
   })
   window.addEventListener('keyup',e=>keys.delete(e.code))
-  window.addEventListener('blur',clear)
-  document.addEventListener('visibilitychange',()=>{clear();if(!document.hidden)invalidate()})
-  canvas.onpointerdown=e=>{
-    if(drag||e.button!==0)return
-    canvas.setPointerCapture(e.pointerId)
-    canvas.focus({preventScroll:true})
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY}
-  }
-  canvas.onpointermove=e=>{
-    if(!drag||drag.id!==e.pointerId)return
-    const scale=1.85/Math.max(400,Math.min(canvas.clientWidth,canvas.clientHeight))
-    p.yaw-=(e.clientX-drag.x)*scale
-    p.pitch=clamp(p.pitch+(e.clientY-drag.y)*scale,-1.42,1.42)
-    drag.x=e.clientX;drag.y=e.clientY
-    active();invalidate()
-  }
-  canvas.onlostpointercapture=e=>{if(drag?.id===e.pointerId)drag=null}
+  const look=bindLook(canvas, {
+    onTurn(dx,dy) {
+      if(busy()) return
+      const scale=1.85/Math.max(400,Math.min(canvas.clientWidth,canvas.clientHeight))
+      turn(p,dx,dy,scale)
+      active();invalidate()
+    },
+    onLook(looking) {
+      hud.classList.toggle('looking',looking)
+      if(looking) {
+        if(busy() || document.hidden) look.release()
+        active()
+      } else {
+        clear()
+        hud.classList.remove('off')
+      }
+    }
+  })
+  function pause(){look.release();clear()}
+  window.addEventListener('blur',pause)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) pause();else invalidate()})
   function push(e) {
     if(e.pointerId!==joystick)return
     const rect=stick.getBoundingClientRect(),limit=rect.width*.32
@@ -204,7 +210,7 @@ async function main() {
   stick.onpointermove=push
   stick.onlostpointercapture=resetStick
   window.addEventListener('resize',()=>{house.resize();invalidate()})
-  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();clear();failure(new Error('Контекст 3D потерян'))})
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();pause();failure(new Error('Контекст 3D потерян'))})
   canvas.addEventListener('webglcontextrestored',()=>location.reload())
   frame(performance.now())
   progress.value=100

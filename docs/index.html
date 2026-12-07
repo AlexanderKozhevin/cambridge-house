@@ -9,8 +9,8 @@
   <link rel="icon" href="./mark.svg">
   <link rel="preload" as="image" href="./house/cover.webp">
   <title>Cambridge House — прогулка по дому</title>
-  <script type="module" crossorigin src="./assets/index-DZTe0To1.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-aRtt-9Fi.css">
+  <script type="module" crossorigin src="./assets/index-CkZDb3Em.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-D6h64hAz.css">
 </head>
 <body>
   <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -27,7 +27,7 @@
     <symbol id="pointer" viewBox="0 0 24 24"><path d="m12 1 9 21-9-4-9 4z" /></symbol>
   </svg>
   <main id="world">
-    <canvas id="room" tabindex="0" aria-label="Прогулка по дому. Для движения используйте WASD или стрелки. Чтобы осмотреться, тяните мышью."></canvas>
+    <canvas id="room" tabindex="0" aria-label="Прогулка по дому. Для движения используйте WASD или стрелки. Кликните по комнате для обзора мышью. Esc возвращает курсор."></canvas>
     <div id="veil"></div>
     <div id="hud">
       <header>
@@ -55,7 +55,8 @@
           <button class="circle glass" id="next" aria-label="Следующий ракурс" title="Вперёд (Пробел)"><svg><use href="#right"/></svg></button>
         </div>
       </footer>
-      <div id="tip" class="glass"><span class="keys">W A S D</span> Ходить <i></i><svg><use href="#mouse"/></svg> Потяните для обзора</div>
+      <div id="tip" class="glass"><span class="keys">W A S D</span> Ходить <i></i><svg><use href="#mouse"/></svg> Кликните для обзора</div>
+      <div id="lookTip" class="glass"><span class="keys">M</span> План дома <i></i><span class="keys">Esc</span> Выйти из обзора</div>
       <div id="stick" aria-label="Джойстик движения"><span></span></div>
       <div id="touchTip">Смотрите вокруг, проводя пальцем</div>
     </div>
@@ -79,17 +80,18 @@
   </dialog>
   <dialog id="guide" aria-labelledby="guideHeading">
     <div class="dialogHead"><h2 id="guideHeading">Как гулять</h2><button class="circle dismiss" aria-label="Закрыть подсказку"><svg><use href="#close"/></svg></button></div>
-    <p>Между этажами можно пройти по лестнице или выбрать этаж на экране.</p>
+    <p class="mouseGuide">Кликните по комнате и двигайте мышью. Для разового поворота зажмите левую кнопку мыши.</p>
     <dl>
       <div><dt>Идти</dt><dd>W A S D &nbsp; / &nbsp; ↑ ← ↓ →</dd></div>
-      <div><dt>Смотреть вокруг</dt><dd>Тяните мышью</dd></div>
+      <div><dt>Обзор мышью</dt><dd>Клик по комнате</dd></div>
+      <div><dt>Выйти из обзора</dt><dd>Esc или второй клик</dd></div>
       <div><dt>Быстрее</dt><dd>Shift</dd></div>
       <div><dt>Следующий ракурс</dt><dd>Пробел</dd></div>
       <div><dt>План дома</dt><dd>M</dd></div>
       <div><dt>Скрыть кнопки</dt><dd>H</dd></div>
       <div><dt>На весь экран</dt><dd>F</dd></div>
     </dl>
-    <p class="touchGuide">На телефоне двигайте джойстик слева и ведите пальцем по комнате, чтобы осмотреться.</p>
+    <p class="touchGuide">На телефоне идите с помощью джойстика слева. Для поворота ведите пальцем в ту сторону, куда хотите посмотреть.</p>
     <button class="done">Продолжить прогулку</button>
   </dialog>
   <noscript>Для 3D-прогулки включите JavaScript в браузере.</noscript>
