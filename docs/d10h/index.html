@@ -9,9 +9,8 @@
   <link rel="icon" href="./mark.svg">
   <link rel="preload" as="image" href="./house/cover.webp?v=matte-3">
   <title>D10H — прогулка по дому</title>
-  <script type="module" crossorigin src="./assets/index-Bd4KaRda.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/preload-helper-DfwTjmZC.js">
-  <link rel="stylesheet" crossorigin href="./assets/index-RQQqGcEx.css">
+  <script type="module" crossorigin src="./assets/index-Bj0W75wQ.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-9yNe9XIK.css">
 </head>
 <body>
   <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -37,7 +36,7 @@
       <header>
         <div class="wordmark"><svg><use href="#brand"/></svg><span>D10H<span>Купольный дом</span></span></div>
         <nav aria-label="Прогулка">
-          <a class="glass workshopLink" href="./repair/" aria-label="Ремонт" title="Ремонт стен"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="16" height="7" rx="1.5"/><path d="M18 6h3v7l-10 2v2"/><rect x="9.5" y="17" width="3" height="5" rx=".8"/></svg><span>Ремонт</span></a>
+          <button class="glass workshopLink" id="renovate" aria-pressed="false" aria-label="Ремонт" title="Ремонт стен (R)"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="16" height="7" rx="1.5"/><path d="M18 6h3v7l-10 2v2"/><rect x="9.5" y="17" width="3" height="5" rx=".8"/></svg><span>Ремонт</span></button>
           <div class="glass" id="callBar">
             <button id="occupancy" aria-label="Кто в доме" aria-haspopup="dialog" title="Кто в доме (G)"><svg><use href="#people"/></svg><strong id="count">…</strong></button>
             <button id="mic" aria-label="Включить микрофон" title="Включить микрофон (T)" disabled><svg><use href="#micOff"/></svg></button>
@@ -111,6 +110,7 @@
   </dialog>
   <dialog id="guide" aria-labelledby="guideHeading">
     <div class="dialogHead"><h2 id="guideHeading">Как гулять</h2><button class="circle dismiss" aria-label="Закрыть подсказку"><svg><use href="#close"/></svg></button></div>
+    <p>Кнопка «Ремонт» или R открывает инструменты в доме. Ведите по стене для работы, рядом с ней для осмотра. Этапы видят все, у кого включён ремонт.</p>
     <p class="mouseGuide">Кликните по комнате и двигайте мышью. Для разового поворота зажмите левую кнопку мыши.</p>
     <dl>
       <div><dt>Идти</dt><dd>W A S D &nbsp; / &nbsp; ↑ ← ↓ →</dd></div>
