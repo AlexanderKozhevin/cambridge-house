@@ -9,8 +9,8 @@
   <link rel="icon" href="./mark.svg">
   <link rel="preload" as="image" href="./house/cover.webp?v=matte-3">
   <title>D10H — прогулка по дому</title>
-  <script type="module" crossorigin src="./assets/index-CfTBdqsi.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CHyfq36R.css">
+  <script type="module" crossorigin src="./assets/index-CBA8IiQe.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CrI-zrz4.css">
 </head>
 <body>
   <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -25,6 +25,9 @@
     <symbol id="mouse" viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="6.5"/><path d="M12 6v4"/></symbol>
     <symbol id="stairs" viewBox="0 0 24 24"><path d="M3 20h18V4h-6v5H9v6H3z"/></symbol>
     <symbol id="pointer" viewBox="0 0 24 24"><path d="m12 1 9 21-9-4-9 4z" /></symbol>
+    <symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.3"/><path d="M2.5 20v-1.6c0-5.8 13-5.8 13 0V20M15.5 5a3.3 3.3 0 0 1 0 6.3M18 14.5c2 .7 3.5 1.8 3.5 4V20"/></symbol>
+    <symbol id="micOn" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4"/></symbol>
+    <symbol id="micOff" viewBox="0 0 24 24"><path d="m3 3 18 18M9 9v3a3 3 0 0 0 4.65 2.5M15 10V5a3 3 0 0 0-5.8-1M5 11a7 7 0 0 0 11.6 5.3M19 11a7 7 0 0 1-.39 2.3M12 18v4"/></symbol>
   </svg>
   <main id="world">
     <canvas id="room" tabindex="0" aria-label="Прогулка по дому. Для движения используйте WASD или стрелки. Кликните по комнате для обзора мышью. Esc возвращает курсор."></canvas>
@@ -33,6 +36,10 @@
       <header>
         <div class="wordmark"><svg><use href="#brand"/></svg><span>D10H<span>Купольный дом</span></span></div>
         <nav aria-label="Прогулка">
+          <div class="glass" id="callBar">
+            <button id="occupancy" aria-label="Кто в доме" aria-haspopup="dialog" title="Кто в доме (G)"><svg><use href="#people"/></svg><strong id="count">…</strong></button>
+            <button id="mic" aria-label="Включить микрофон" title="Включить микрофон (T)" disabled><svg><use href="#micOff"/></svg></button>
+          </div>
           <button class="glass" id="map" title="План дома (M)" aria-label="План дома"><svg><use href="#plan"/></svg><span>План дома</span></button>
           <button class="glass circle" id="help" title="Управление (?)" aria-label="Управление"><svg><use href="#question"/></svg></button>
           <button class="glass circle" id="full" title="На весь экран (F)" aria-label="На весь экран"><svg><use href="#expand"/></svg></button>
@@ -63,6 +70,11 @@
       <div id="stick" aria-label="Джойстик движения"><span></span></div>
       <div id="touchTip">Смотрите вокруг, проводя пальцем</div>
     </div>
+    <div id="callStrip">
+      <span class="glass" id="onAir" hidden><svg><use href="#micOn"/></svg>Микрофон включён</span>
+      <button id="listen" class="glass" hidden>Включить звук</button>
+      <span id="notice" role="status" hidden></span>
+    </div>
     <div id="loading" role="status">
       <div><svg><use href="#brand"/></svg><h2>D10H</h2>
       <p id="status">Загружаем дом</p><progress max="100" value="1"></progress>
@@ -70,6 +82,20 @@
     </div>
     <output id="debug" hidden></output>
   </main>
+  <dialog id="company" aria-labelledby="companyTitle">
+    <div class="dialogHead"><h2 id="companyTitle">Кто в доме</h2><button class="circle dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button></div>
+    <p id="roomInfo">Подключаемся к дому…</p>
+    <section id="participants" hidden>
+      <div id="roster"></div>
+      <div class="roomActions">
+        <button id="roomMic"><svg><use href="#micOff"/></svg><span>Включить микрофон</span></button>
+        <button id="playVoice">Выключить звук</button>
+      </div>
+      <button class="plain" id="leave">Гулять одному</button>
+    </section>
+    <button id="connect" class="done" hidden>Подключиться</button>
+    <p id="feedback" role="status" hidden></p>
+  </dialog>
   <dialog id="mapDialog" aria-labelledby="mapHeading">
     <div class="dialogHead"><h2 id="mapHeading">План дома</h2><button class="circle dismiss" aria-label="Закрыть план"><svg><use href="#close"/></svg></button></div>
     <div class="levelTabs" aria-label="Выбрать план этажа">
@@ -91,6 +117,8 @@
       <div><dt>Быстрее</dt><dd>Shift</dd></div>
       <div><dt>Следующий ракурс</dt><dd>Пробел</dd></div>
       <div><dt>План дома</dt><dd>M</dd></div>
+      <div><dt>Кто в доме</dt><dd>G</dd></div>
+      <div><dt>Микрофон в группе</dt><dd>T</dd></div>
       <div><dt>Ванная и туалет</dt><dd>8 &nbsp; 9</dd></div>
       <div><dt>Лестница · 4 ракурса</dt><dd>L</dd></div>
       <div><dt>Отделка или мебель в санузле</dt><dd>V</dd></div>
